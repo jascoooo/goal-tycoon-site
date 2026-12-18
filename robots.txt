@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://goaltycoon.app/sitemap.xml

@@ -13,6 +13,7 @@ nothing loaded from other sites except Apple's App Store badge. The page reads i
 | File | What it is |
 | --- | --- |
 | `index.html` | The landing page: hero, the strip of grounds, the features, fair play, a final call to action. |
+| `how-to-play.html` | A short guide: kicking, On Fire, rooms, the stadium, set pieces, Matchday, going up a league, tips. Keep it true to the version on the App Store. |
 | `support.html` | Contact (support@goaltycoon.app), restoring purchases and a short FAQ. The App Store support URL. |
 | `privacy.html` | The privacy policy. The App Store privacy policy URL; keep it in step with the App Privacy answers. |
 | `404.html` | GitHub Pages shows it for any missing page. |
@@ -21,6 +22,7 @@ nothing loaded from other sites except Apple's App Store badge. The page reads i
 | `fonts/` | The game's fonts (Lilita One, Nunito) as WOFF2 with the TTF as a fallback, not subset, with their OFL licences. |
 | `img/` | Screenshots, the icon and the social preview image. |
 | `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` | Made from the app icon (`mobile/assets/icon.png` in the game repo). |
+| `sitemap.xml`, `robots.txt` | For search engines. Add any new page to the sitemap and update its `lastmod`. |
 | `app-ads.txt` | AdMob's file. Do not edit it here. AdMob also needs a copy at the root of the developer website's host. |
 | `CNAME` | The custom domain. Do not edit. |
 
