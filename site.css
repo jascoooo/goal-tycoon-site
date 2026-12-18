@@ -219,11 +219,273 @@ details > div { padding: 0 16px 16px; }
 .get-game { margin-top: 26px; display: grid; justify-items: center; gap: 10px; text-align: center; }
 .get-game p { color: var(--text-2); font-weight: 700; }
 
-/* ---------- motion ---------- */
+/* ---------- the mini-game, "Build your stadium" (mini.js). Shown only with JavaScript; without it the hero keeps its
+   screenshot (in <noscript>). ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:not(.js) .mini { display: none; }
+.mini {
+  width: 100%; max-width: 384px; margin: 0 auto; padding: 14px 10px 14px; border-radius: 28px; position: relative; touch-action: manipulation;
+  background: radial-gradient(360px 200px at 50% 0, rgba(255, 210, 62, .16), transparent 70%), var(--panel);
+  border: 1.5px solid rgba(255, 210, 62, .35); box-shadow: var(--hi), var(--lip), 0 22px 50px rgba(0, 0, 0, .45);
+}
+@media (max-width: 439px) { .mini { width: calc(100% + 16px); margin-inline: -8px; } }
+.mini-head { text-align: center; display: grid; gap: 4px; margin-bottom: 10px; }
+.mini-head .kicker { font-size: 12px; }
+.mini-head h2 { font-size: clamp(28px, 8vw, 34px); text-shadow: 0 3px 0 #050a1a; }
+.mini-how { color: var(--text-2); font-size: 14.5px; font-weight: 700; line-height: 1.4; }
+.mini-box { display: grid; gap: 14px; }
+.mini-play { width: 100%; max-width: 340px; margin: 0 auto; display: grid; gap: 8px; }
+:where(.mini) button { border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.mini button:focus-visible, .mini-stage:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.mini-coin { display: inline-block; flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #ffe9a0 0 28%, #ffd23e 30% 58%, #ffab1a 60%); box-shadow: inset 0 -2px 0 #b86e00, 0 1px 0 rgba(0, 0, 0, .35); }
+.mini-coin.sm { width: 14px; height: 14px; box-shadow: inset 0 -1.5px 0 #b86e00; }
+
+.mini-hud { display: flex; align-items: stretch; gap: 8px; }
+.mini-coins { flex: none; min-width: 118px; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 7px; border-radius: 16px; background: rgba(5, 10, 26, .55); border: 1.5px solid var(--edge); }
+.mini-coins > span:last-child { display: grid; line-height: 1; }
+.mini-coins b { font: 400 24px/1 var(--display); font-variant-numeric: tabular-nums; }
+.mini-coins small { font: 800 12px/1.3 var(--body); color: #9df5a6; white-space: nowrap; display: inline-block; transform-origin: 0 50%; }
+.mini-sound { flex: none; width: 40px; height: 40px; margin: -6px 0 -6px 2px; border-radius: 14px; display: grid; place-items: center; color: var(--text-2); background: rgba(5, 10, 26, .45); border: 1.5px solid var(--edge); }
+.mini-sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mini-sound[aria-pressed="true"] { color: var(--gold); }
+.mini-sound[aria-pressed="true"] .off, .mini-sound[aria-pressed="false"] .on { display: none; }
+.mini-goal { flex: 1; min-width: 0; display: grid; align-content: center; gap: 5px; padding: 6px 9px 7px; border-radius: 14px; background: rgba(5, 10, 26, .45); border: 1.5px solid var(--edge); }
+.mini-goal-t { font: 800 11.5px/1.2 var(--body); color: #fff; }
+.mini-goal-row { display: flex; align-items: center; gap: 8px; }
+.mini-goal-row small { font: 400 12px/1 var(--display); color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mini-goal-bar, .mini-form-bar { position: relative; flex: 1; height: 11px; border-radius: 6px; overflow: hidden; background: rgba(0, 0, 0, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55); }
+.mini-goal-bar i, .mini-form-bar i, .mini-form-bar u { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); }
+.mini-goal-bar i { background: linear-gradient(#fff0a0, #ffab1a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+
+.mini-stage-wrap { position: relative; }
+.mini-stage { position: relative; aspect-ratio: 340 / 400; border-radius: 18px; overflow: hidden; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; background: #49bb56; box-shadow: 0 0 0 1.5px rgba(160, 185, 255, .3), 0 10px 24px rgba(0, 0, 0, .4); transition: box-shadow .3s; }
+.mini-stage canvas { display: block; width: 100%; height: 100%; }
+.mini.on-fire .mini-stage { box-shadow: 0 0 0 2px #ffa42e, 0 0 26px rgba(255, 140, 40, .65); }
+.mini.blazing .mini-stage { box-shadow: 0 0 0 2.5px #ff5a3c, 0 0 34px rgba(255, 70, 40, .75); }
+.mini-end { position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; gap: 6px; padding: 12px 12px 12px; text-align: center; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(rgba(7, 15, 36, 0) 30%, rgba(7, 15, 36, .8) 46%, rgba(7, 15, 36, .94) 64%); }
+.mini-end[hidden] { display: none; }
+/* for a moment after it appears the card takes no taps (mini.js), so a thumb still tapping the pitch can't hit it */
+.mini-end.guard { pointer-events: none; }
+.mini-end-k { font: 400 18px/1.05 var(--display); color: var(--gold); text-shadow: 0 2px 0 #050a1a; }
+.mini-end-time { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; }
+.mini-end-time b { font: 400 40px/1 var(--display); font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 #050a1a; }
+.mini-end-best { font: 800 14px/1 var(--body); color: #9df5a6; }
+.mini-end-txt { color: var(--text-2); font-weight: 700; font-size: 13.5px; line-height: 1.35; max-width: 34ch; text-wrap: balance; }
+.mini-end-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+.mini-end-btns .btn { font-size: 16px; min-height: 44px; padding: 8px 13px; border-radius: 14px; }
+.mini-copied { min-height: 1.2em; margin-top: -2px; font-size: 13px; font-weight: 800; color: #9df5a6; overflow-wrap: anywhere; }
+
+.mini-form { display: flex; align-items: center; gap: 8px; font: 400 13px/1 var(--display); color: var(--text-2); }
+.mini-form-l { letter-spacing: .06em; text-transform: uppercase; }
+.mini-form-x { min-width: 64px; text-align: right; white-space: nowrap; }
+.mini-form-bar i { background: linear-gradient(90deg, #45d756, #c8ff6b); }
+.mini-form-bar u { top: auto; height: 3px; background: #fff; }
+.mini.on-fire .mini-form-bar i { background: linear-gradient(90deg, #ffd36e, #ff8a3d); }
+.mini.blazing .mini-form-bar i { background: linear-gradient(90deg, #ff8a3d, #ff3d5a); }
+.mini.on-fire .mini-form-x { color: #ffc05a; }
+.mini-form.low u { animation: lowBlink .3s steps(2) infinite; background: #ff6b7a; }
+@keyframes lowBlink { to { opacity: .25; } }
+.mini-tap {
+  position: relative; overflow: hidden; height: 56px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  color: #fff; font: 400 32px/1 var(--display); text-shadow: 0 2px 0 rgba(0, 0, 0, .3); touch-action: manipulation;
+  background: linear-gradient(#64ec70, var(--green-d)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 rgba(0, 0, 0, .14), 0 5px 0 var(--green-x), 0 9px 16px rgba(0, 0, 0, .35);
+}
+.mini-tap small { font: 400 15px/1 var(--display); color: #fff7c2; }
+.mini.on-fire .mini-tap { background: linear-gradient(#ffc05a, #f2690f); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 #a8440a, 0 9px 16px rgba(0, 0, 0, .35); }
+.mini.blazing .mini-tap { background: linear-gradient(#ff7d70, #de1a3c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 #8d0d24, 0 9px 16px rgba(0, 0, 0, .35); }
+.mini.ended .mini-tap { filter: grayscale(.8) brightness(.7); }
+.mini.ended .mu { opacity: .5; filter: grayscale(.5); cursor: default; }
+.mini.ended .mu-price::before { display: none; }
+
+.mini-side { display: grid; gap: 8px; align-content: start; }
+.mini-ups-t { font-size: 20px; text-align: center; }
+@media (max-width: 699px) { .mini-ups-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+.mini-ups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mu {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: "ic name lv" "ic meta meta" "bar bar price";
+  align-items: center; gap: 2px 8px; padding: 8px 9px 9px; border-radius: 16px; text-align: left; color: #fff;
+  background: var(--panel); border: 1.5px solid var(--edge); box-shadow: var(--hi), 0 3px 0 #0a1533;
+}
+.mu:not(.mu-boots) { grid-template-areas: "ic name name" "ic lv lv" "meta meta meta" "bar bar price"; }
+.mu-boots { grid-column: 1 / -1; }
+.mu-ic { grid-area: ic; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(var(--i1), var(--i2)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45); }
+.mu-ic svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mu-name { grid-area: name; font: 400 15px/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-lv { grid-area: lv; font: 400 12px/1 var(--display); color: var(--gold); white-space: nowrap; }
+.mu-meta { grid-area: meta; font: 700 11.5px/1.25 var(--body); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-short { display: none; }
+.mu-track { grid-area: bar; display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 5px; }
+.mu-bar { position: relative; flex: 1; min-width: 16px; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(0, 0, 0, .45); }
+.mu-x { flex: none; font: 400 10.5px/1 var(--display); color: #9df5a6; white-space: nowrap; }
+.mu-x:empty { display: none; }
+.mu-bar i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(#8cf59a, #28b13d); }
+.mu-price { grid-area: price; position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 5px; padding: 4px 8px 5px; border-radius: 10px; font: 400 14px/1 var(--display); white-space: nowrap; color: rgba(255, 255, 255, .85); background: linear-gradient(#45557a, #2c3754); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), 0 2px 0 #1b2338; }
+.mu-price::before { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--fill, 0) * 100%); background: linear-gradient(90deg, #45d756, #9dff8f); }
+.mu-price > * { position: relative; }
+.mu.can { border-color: rgba(255, 210, 62, .8); box-shadow: var(--hi), 0 3px 0 #0a1533, 0 0 14px rgba(255, 210, 62, .3); }
+.mu.can .mu-price { color: #fff; background: linear-gradient(#64ec70, var(--green-d)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 2px 0 var(--green-x); text-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.mu.can .mu-price::before { display: none; }
+.mu.lock { opacity: .55; }
+.mu.lock .mu-price::before { display: none; }
+@media (min-width: 700px) {
+  .mini { max-width: 640px; padding: 16px 14px; }
+  .mini-box { grid-template-columns: 340px 252px; justify-content: center; align-items: start; gap: 14px; }
+  .mini-ups { grid-template-columns: minmax(0, 1fr); }
+  .mu:not(.mu-boots) { grid-template-areas: "ic name lv" "ic meta meta" "bar bar price"; }
+  .mini-side { padding-top: 2px; }
+  .mini-ups-t { text-align: left; padding-left: 4px; }
+}
+/* Phones: the coins, the pitch, TAP! and every buy button fit on one screen (about 650 px): a shorter stage (less
+   sky; mini.js crops it), a slimmer HUD and TAP!, and the upgrades as compact tiles in three columns. */
+@media (max-width: 699px) {
+  .mini { padding: 10px 8px 10px; }
+  .mini-head { gap: 2px; margin-bottom: 8px; }
+  .mini-head h2 { font-size: 26px; }
+  .mini-how { font-size: 13.5px; }
+  .mini-box { gap: 8px; }
+  .mini-play { gap: 6px; }
+  .mini-coins { min-width: 104px; padding: 4px 10px 4px 6px; }
+  .mini-coins b { font-size: 22px; }
+  .mini-coins .mini-coin { width: 22px; height: 22px; }
+  .mini-goal { padding: 5px 8px 6px; gap: 4px; }
+  .mini-goal-t { font-size: 11px; }
+  .mini-stage { aspect-ratio: 340 / 344; }
+  .mini-sound { width: 36px; height: 36px; margin: -8px 0 -8px 2px; border-radius: 12px; }
+  .mini-tap { height: 48px; font-size: 28px; border-radius: 18px; }
+  .mini-tap small { font-size: 14px; }
+  /* three tiles, then two centred under them */
+  .mini-ups { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .mu, .mu:not(.mu-boots) { grid-column: span 2; grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-areas: "ic name lv" "meta meta meta" "bar bar bar" "price price price"; gap: 1px 5px; padding: 5px 7px 6px; border-radius: 13px; }
+  .mu:nth-child(4) { grid-column: 2 / span 2; }
+  .mu-ic { width: 18px; height: 18px; border-radius: 6px; }
+  .mu-ic svg { width: 13px; height: 13px; stroke-width: 2.4; }
+  .mu-name { font-size: 13.5px; }
+  .mu-long { display: none; }
+  .mu-short { display: inline; }
+  .mu-lv { font-size: 11px; }
+  .mu-meta { font-size: 10.5px; margin-top: 1px; }
+  .mu-track { margin-top: 4px; gap: 4px; }
+  .mu-bar { height: 5px; }
+  .mu-x { font-size: 9.5px; }
+  .mu-price { margin-top: 4px; padding: 3px 6px 4px; font-size: 13.5px; border-radius: 9px; }
+  .mu-price .mini-coin.sm { width: 12px; height: 12px; }
+}
+@media (max-width: 379px) {
+  .mu, .mu:not(.mu-boots) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name lv" "meta meta" "bar bar" "price price"; padding: 6px 6px 7px; }
+  .mu-ic { display: none; }
+  .mu-name { font-size: 12.5px; }
+  .mu-lv { font-size: 10px; }
+  .mu-x { display: none; }
+  .mini-goal-t { font-size: 10.5px; }
+}
+
+/* ---------- hero layout with the mini-game: beside the text from 1120 px, under it on smaller screens ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero .wrap { position: relative; z-index: 1; }
+.hero noscript { display: block; }
+html.js .hero { padding-bottom: 34px; }
+@media (min-width: 900px) and (max-width: 1119px) {
+  html.js .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  html.js .hero-text { text-align: center; justify-items: center; }
+  html.js .cta { justify-items: center; }
+}
+@media (min-width: 1120px) {
+  html.js .hero .wrap { grid-template-columns: minmax(0, 400px) auto; column-gap: 40px; }
+  html.js .hero h1 { font-size: 64px; }
+}
+.hero-top { display: contents; }
+/* phones with the game: a compact hero (icon beside the name) so the pitch is on screen when the page opens */
+@media (max-width: 699px) {
+  html.js .hero { padding-top: 14px; }
+  html.js .hero .wrap { gap: 18px; }
+  html.js .hero-text { gap: 10px; }
+  html.js .hero-top { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
+  html.js .hero-icon { width: 64px; height: 64px; border-radius: 15px; }
+  html.js .hero-icon-wrap::before { width: 150px; height: 150px; margin: -75px 0 0 -75px; }
+  html.js .hero h1 { font-size: 36px; }
+  html.js .hero h1 small { margin-top: 3px; }
+  html.js .tagline { font-size: 16px; line-height: 1.45; max-width: 34ch; }
+  html.js .cta { gap: 6px; }
+}
+.hero-icon-wrap { position: relative; display: grid; place-items: center; }
+.hero-icon-wrap::before { content: ''; position: absolute; left: 50%; top: 50%; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 210, 62, .32) 0 9deg, rgba(255, 210, 62, 0) 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%); }
+.hero-icon { position: relative; }
+.hero-coins { position: absolute; inset: 0; pointer-events: none; }
+.hero-coins i { position: absolute; bottom: -40px; width: 22px; height: 22px; border-radius: 50%; opacity: 0; z-index: 0;
+  background: radial-gradient(circle at 50% 45%, #ffe9a0 0 26%, #ffd23e 28% 58%, #ffab1a 60%); box-shadow: inset 0 -2px 0 #b86e00; }
+/* the coins drift up the outer edges, clear of the text and the game */
+.hero-coins i:nth-child(1) { left: 1.5%; }
+.hero-coins i:nth-child(2) { left: 4%; width: 16px; height: 16px; }
+.hero-coins i:nth-child(3) { left: 6.5%; width: 18px; height: 18px; }
+.hero-coins i:nth-child(4) { right: 6.5%; width: 14px; height: 14px; }
+.hero-coins i:nth-child(5) { right: 4%; }
+.hero-coins i:nth-child(6) { right: 1.5%; width: 18px; height: 18px; }
+@media (max-width: 1199px) { .hero-coins i:nth-child(2), .hero-coins i:nth-child(3), .hero-coins i:nth-child(4), .hero-coins i:nth-child(5) { display: none; } }
+
+/* ---------- motion: all of it off with reduced motion ---------- */
+@keyframes lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes coinUp { 0% { opacity: 0; transform: translate(0, 0) scaleX(1); } 10% { opacity: .8; } 45% { transform: translate(calc(var(--dx, 20px) * .5), -405px) scaleX(.55); } 80% { opacity: .65; } 100% { opacity: 0; transform: translate(var(--dx, 20px), -900px) scaleX(1); } }
+@keyframes chip { 0%, 14%, 100% { transform: translateX(-130%) skewX(-18deg); } 10% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes chipPop { 0%, 14%, 100% { transform: none; } 6% { transform: translateY(-2px) scale(1.08); } }
+@keyframes ready { 0% { transform: scale(.94); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes shine { from { left: -45%; } to { left: 120%; } }
+@keyframes nope { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes rateUp { 0% { color: #d9ffdc; text-shadow: 0 0 8px rgba(120, 255, 140, .9); transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes tapHit { 0% { transform: translateY(3px) scale(.97, .93); } 100% { transform: none; } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(48px); } 60% { opacity: 1; } }
+.fire-row li { position: relative; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .hero .phone { animation: float 6s ease-in-out infinite; }
-  .btn, .badge { transition: transform .15s ease; }
-  .btn:hover, .badge:hover { transform: translateY(-2px); }
+  .hero-icon { animation: lift 4.5s ease-in-out infinite; }
+  .hero-icon-wrap::before { animation: spin 48s linear infinite; }
+  .hero-coins i { animation: coinUp 17s linear infinite; }
+  .hero-coins i:nth-child(1) { animation-delay: -2s; --dx: 12px; }
+  .hero-coins i:nth-child(2) { animation-delay: -9s; animation-duration: 21s; --dx: -10px; }
+  .hero-coins i:nth-child(3) { animation-delay: -5s; animation-duration: 19s; --dx: 8px; }
+  .hero-coins i:nth-child(4) { animation-delay: -13s; animation-duration: 23s; --dx: -12px; }
+  .hero-coins i:nth-child(5) { animation-delay: -7s; animation-duration: 18s; --dx: 10px; }
+  .hero-coins i:nth-child(6) { animation-delay: -15s; animation-duration: 20s; --dx: -14px; }
+  /* buttons and the badge spring like the game's 3D buttons */
+  .btn, .badge, .mini-tap, .mu, .mini-sound { transition: transform .26s cubic-bezier(.3, 1.8, .5, 1), filter .2s; }
+  .btn:hover, .badge:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:active, .badge:active, .mini-sound:active { transition-duration: .06s; transform: translateY(2px) scale(.96, .92); }
+  .mini-tap:active { transition-duration: .05s; transform: translateY(3px) scale(.97, .93); }
+  .mini-tap.hit { animation: tapHit .18s ease-out; }
+  .mu.can:active { transition-duration: .06s; transform: translateY(2px) scale(.97, .94); }
+  .mu.ready { animation: ready .45s cubic-bezier(.3, 1.8, .5, 1); }
+  .mu.ready .mu-price::after { content: ''; position: absolute; top: -30%; bottom: -30%; width: 40%; left: -45%; transform: skewX(-18deg); background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); animation: shine .6s ease-out forwards; }
+  .mu.can .mu-ic { animation: lift 1.6s ease-in-out infinite; }
+  .mu.no { animation: nope .25s ease-in-out; }
+  .mini-coins small.up { animation: rateUp .6s ease-out; }
+  .mini-end:not([hidden]) { animation: cardIn .55s cubic-bezier(.2, 1.3, .4, 1); }
+  .mini-goal-bar i, .mu-bar i { transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  /* the fire chips shimmer in turn */
+  .fire-row li { animation: chipPop 6s ease-in-out infinite; }
+  .fire-row li::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%; pointer-events: none; transform: translateX(-130%) skewX(-18deg);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); animation: chip 6s ease-in-out infinite; }
+  .fire-row li:nth-child(2), .fire-row li:nth-child(2)::after { animation-delay: .45s; }
+  .fire-row li:nth-child(3), .fire-row li:nth-child(3)::after { animation-delay: .9s; }
+  .fire-row li:nth-child(4), .fire-row li:nth-child(4)::after { animation-delay: 1.35s; }
+  .fire-row li:nth-child(5), .fire-row li:nth-child(5)::after { animation-delay: 1.8s; }
+  .fire-row li:nth-child(6), .fire-row li:nth-child(6)::after { animation-delay: 2.25s; }
+  /* sections, grounds and cards slide in as they scroll into view (site.js adds rv-on, then "in" per element) */
+  .rv-on :is(.sec-head, .strip li, .feature, .fair li, .final) { transition: opacity .6s ease var(--d, 0ms), transform .75s cubic-bezier(.2, 1.2, .35, 1) var(--d, 0ms); }
+  .rv-on :is(.sec-head, .strip li, .feature, .fair li, .final):not(.in) { opacity: 0; transform: translateY(28px); }
+  .rv-on .strip li:not(.in) { transform: translateY(28px) scale(.94); }
 }
 @keyframes float { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(-10px); } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-coins { display: none; }
+}
+
+/* print: everything shows, nothing waits for a scroll, and the game (which can't be played on paper) is left out */
+@media print {
+  .rv-on :is(.sec-head, .strip li, .feature, .fair li, .final) { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .mini, .hero-coins { display: none !important; }
+  .hero .phone, .hero-icon { animation: none !important; }
+}

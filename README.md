@@ -5,8 +5,8 @@ The website for **Goal Tycoon: Football Club**, an idle football club game for i
 file) and still at https://jascoooo.github.io/goal-tycoon-site/, so every link and asset path is relative (except in `404.html`, which GitHub Pages also serves for nested
 missing paths such as `/a/b`: it uses root-relative paths, which work because the old address redirects to the domain).
 
-Plain HTML and one stylesheet: no build step, no scripts, no cookies, no analytics, nothing loaded from other sites
-except Apple's App Store badge.
+Plain HTML, one stylesheet and two small scripts of our own: no build step, no libraries, no cookies, no analytics,
+nothing loaded from other sites except Apple's App Store badge. The page reads in full without JavaScript.
 
 ## Files
 
@@ -17,6 +17,8 @@ except Apple's App Store badge.
 | `privacy.html` | The privacy policy. The App Store privacy policy URL; keep it in step with the App Privacy answers. |
 | `404.html` | GitHub Pages shows it for any missing page. |
 | `site.css` | The one stylesheet, in the game's style (navy panels, Lilita One, Nunito, gold). |
+| `mini.js` | "Build your stadium", the mini-game in the hero (see below). |
+| `site.js` | Slides sections, grounds and cards in as they scroll into view (off with reduced motion; a scroll check and a 2.5 s timer bring them in if the browser's observer never answers, and print shows everything). |
 | `fonts/` | The game's fonts (Lilita One, Nunito) as WOFF2 with the TTF as a fallback, not subset, with their OFL licences. |
 | `img/` | Screenshots, the icon and the social preview image. |
 | `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` | Made from the app icon (`mobile/assets/icon.png` in the game repo). |
@@ -61,3 +63,33 @@ the game.
 - Fictional world only: no real clubs, players, leagues, competitions or other games.
 - Contact address: support@goaltycoon.app everywhere.
 - The App Store badge is Apple's own image, hotlinked unaltered.
+
+## The mini-game ("Build your stadium")
+
+`mini.js` draws a small stage on a canvas: tap the pitch (or the TAP! button, Space or Enter) to score, fill Form to go
+on fire (×3, then ×5 Blazing at about 3.3 taps a second), the odd screamer pays ×4, and coins buy Boots and four rooms
+(Ticket Office, Snack Bar, Club Shop, Fan Café) that earn by themselves; each doubles at levels 10, 20, 30 … (the bar
+under each row fills towards the next one). On the focused pitch, keys 1 to 5 buy Boots and the rooms. When all four
+rooms are open and they earn 3,000 coins a second the stadium is upgraded: the pitch stops at once (FULL TIME on the
+canvas, TAP! and the rows greyed), the new stand, floodlights and fireworks show, and after about 3 s a card slides up
+with the time, the App Store badge, Challenge a friend (the share sheet, or a copied line) and Play again. The card
+takes no taps until the tapping has stopped for 0.6 s, so a thumb still tapping can't hit the badge or Play again.
+
+- Its numbers are in the `ECON-BEGIN` to `ECON-END` block, which runs on its own in Node for a pacing model. Measured
+  with real touch taps in headless Chromium at 390 x 844: 59 s at 7 taps a second buying any lit upgrade at once,
+  1:36 at 3 taps a second buying every lit upgrade every 2 s. The model gives about 1:15 at 5 taps a second, 2:15 at
+  1, and 2:20 for someone who taps 20 times and then only buys every 10 s. Every route builds the Fan Café.
+- The clock starts on a tap lifted where it landed, a key, a second kick or a purchase, so a finger that scrolls the
+  page from the pitch scores one goal and starts nothing. Hold a lit buy button to keep buying (after 0.38 s with a
+  mouse, 0.52 s on touch); a finger that moves more than 8 px cancels the hold.
+- On phones (under 700 px) the hero is compact and the stage is shorter (less sky: the canvas is cropped at the top),
+  with the upgrades as tiles in three columns, so the coins, the pitch, TAP! and every buy button fit in about 660 px.
+- It makes no sound unless the visitor turns sound on (the speaker button; tiny synthesised blips, no files).
+- It stores one thing, the best time (`localStorage` key `gt-mini-best`), and sends nothing anywhere.
+- It runs only while it is on screen and the tab is visible, at a third of the frame rate before the first tap and
+  after 20 s without input, with the canvas at no more than 2x pixel density. If the browser never reports whether it
+  is on screen, it runs anyway after 1 s. With reduced motion it plays without flying effects.
+- Without JavaScript it is hidden and the hero shows the screenshot in `<noscript>` instead. In print it is left out.
+- `?minidebug` exposes `window.GTMini` for scripted checks.
+- Keep it true to the app: nothing on the stage that the shipped version doesn't have.
+

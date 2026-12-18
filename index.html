@@ -28,16 +28,22 @@
 <meta name="twitter:image:alt" content="The Goal Tycoon app icon beside a screenshot of the striker on fire in front of the club's home end.">
 <link rel="preload" href="fonts/LilitaOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="site.js" defer></script>
+<script src="mini.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
 <main id="main">
   <section class="hero">
+    <div class="hero-coins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="wrap">
       <div class="hero-text">
-        <img class="hero-icon" src="img/icon-256.jpg" width="104" height="104" alt="Goal Tycoon app icon: a golden football on a stack of coins">
-        <h1>Goal Tycoon <small>Football Club</small></h1>
+        <div class="hero-top">
+          <div class="hero-icon-wrap"><img class="hero-icon" src="img/icon-256.jpg" width="104" height="104" alt="Goal Tycoon app icon: a golden football on a stack of coins"></div>
+          <h1>Goal Tycoon <small>Football Club</small></h1>
+        </div>
         <p class="tagline">Name your club. <strong>Build its stadium from a park pitch to the golden Pantheon.</strong> Then go up a league and do it all again, bigger.</p>
         <div class="cta">
           <a class="badge" href="https://apps.apple.com/app/id6827319259">
@@ -46,8 +52,54 @@
           <p class="free">Free on iPhone · <a href="https://apps.apple.com/app/id6827319259">Get it on the App Store</a></p>
         </div>
       </div>
-      <div class="phone">
-        <img src="img/shot-home.jpg" width="600" height="1299" alt="The game at Castlegate Arena: the striker on fire at ×6 Scorching, a screamer in the net and coins popping over the goal, the club's home end full of rooms and fans behind it, and the TAP! button with Upgrades, Training, Gear and Career below.">
+      <noscript>
+        <div class="phone">
+          <img src="img/shot-home.jpg" width="600" height="1299" alt="The game at Castlegate Arena: the striker on fire at ×6 Scorching, a screamer in the net and coins popping over the goal, the club's home end full of rooms and fans behind it, and the TAP! button with Upgrades, Training, Gear and Career below.">
+        </div>
+      </noscript>
+      <div class="mini" id="mini" role="region" aria-labelledby="mini-title">
+        <div class="mini-head">
+          <p class="kicker">Play it here</p>
+          <h2 id="mini-title">Build your stadium</h2>
+          <p class="mini-how" id="mini-how">Tap the pitch to score. Spend coins on upgrades.</p>
+        </div>
+        <div class="mini-box">
+          <div class="mini-play">
+            <div class="mini-hud">
+              <div class="mini-coins"><span class="mini-coin" aria-hidden="true"></span><span><b id="m-coins">0</b><small id="m-rate">+0 a second</small></span></div>
+              <div class="mini-goal">
+                <span class="mini-goal-t">Upgrade: all 4 rooms open, 3,000/s</span>
+                <span class="mini-goal-row"><span class="mini-goal-bar"><i></i></span><small id="m-goal">0 of 3,000</small></span>
+              </div>
+            </div>
+            <div class="mini-stage-wrap">
+              <div class="mini-stage" tabindex="0" role="button" aria-label="The pitch: tap it, or press Space, to shoot. Keys 1 to 5 buy Boots, the Ticket Office, the Snack Bar, the Club Shop and the Fan Café." aria-describedby="mini-how">
+                <canvas width="340" height="400" aria-hidden="true"></canvas>
+              </div>
+              <div class="mini-end" hidden>
+                <p class="mini-end-time"><span class="mini-end-k">Stadium upgraded in</span> <b>0:00</b> <span class="mini-end-best"></span></p>
+                <p class="mini-end-txt">That's stadium 1 of 11. Build the rest in the app.</p>
+                <a class="badge" href="https://apps.apple.com/app/id6827319259">
+                  <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-gb?size=250x83" width="165" height="55" loading="lazy" alt="Download on the App Store">
+                </a>
+                <div class="mini-end-btns">
+                  <button type="button" class="btn blue mini-share">Challenge a friend</button>
+                  <button type="button" class="btn mini-again">Play again</button>
+                </div>
+                <p class="mini-copied" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="mini-form"><span class="mini-form-l" aria-hidden="true">Form</span><span class="mini-form-bar" aria-hidden="true"><i></i><u></u></span><span class="mini-form-x" aria-hidden="true">→ ×3</span>
+              <button type="button" class="mini-sound" aria-pressed="false" aria-label="Sound" title="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+            </div>
+            <button type="button" class="mini-tap"><span>TAP!</span><small>+1 a goal</small></button>
+          </div>
+          <div class="mini-side">
+            <h3 class="mini-ups-t" id="mini-ups-t">Upgrades</h3>
+            <div class="mini-ups" role="group" aria-labelledby="mini-ups-t"></div>
+          </div>
+        </div>
+        <p class="sr" id="m-live" aria-live="polite"></p>
       </div>
     </div>
   </section>
