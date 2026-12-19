@@ -120,11 +120,11 @@ p { margin: 0; }
 .strip b { font: 400 19px/1.1 var(--display); display: block; }
 .strip span { font-size: 14px; color: var(--text-3); font-weight: 700; }
 @media (min-width: 560px) { .strip { grid-auto-columns: 230px; } }
-@media (min-width: 1100px) {
-  .strip { max-width: var(--wrap); margin: 0 auto; grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
+@media (min-width: 1260px) {
+  .strip { max-width: calc(var(--wrap) + 160px); padding-inline: 20px; margin: 0 auto; grid-auto-flow: row; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
 }
 .swipe-hint { text-align: center; color: var(--text-3); font-size: 14px; font-weight: 700; margin-top: -10px; }
-@media (min-width: 1100px) { .swipe-hint { display: none; } }
+@media (min-width: 1260px) { .swipe-hint { display: none; } }
 
 /* ---------- features ---------- */
 /* One column of cards at every width (two columns left the text a sliver wide and spilled the page between 760 and
@@ -136,6 +136,9 @@ p { margin: 0; }
 }
 .feature .phone { width: min(220px, 62vw); margin: 0 auto; padding: 7px; border-radius: 30px; }
 .feature .phone img { border-radius: 24px; }
+.phone-fig { margin: 0 auto; width: min(220px, 62vw); }
+.feature .phone-fig .phone { width: 100%; }
+.phone-fig figcaption { margin-top: 8px; text-align: center; font-size: 13px; color: var(--text-2); }
 .feature h3 { font-size: clamp(26px, 6.6vw, 34px); margin-bottom: 8px; }
 .feature p { color: var(--text-2); }
 .feature p + p { margin-top: 10px; }
@@ -160,7 +163,7 @@ p { margin: 0; }
   .feature { grid-template-columns: 220px minmax(0, 1fr); padding: 28px 34px; gap: 40px; }
   .feature .phone { width: 220px; }
   .feature:nth-child(even) { grid-template-columns: minmax(0, 1fr) 220px; }
-  .feature:nth-child(even) > .phone { order: 2; }
+  .feature:nth-child(even) > :is(.phone, .phone-fig) { order: 2; }
 }
 
 /* ---------- fair play ---------- */
